@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joki'an | Joki Tugas & Jasa Coding Profesional</title>
+    
+    <!-- Google Fonts untuk tampilan yang lebih modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- STYLE CSS SUDAH TERMASUK DI DALAM FILE INI -->
+    <style>
+        /* Pengaturan Variabel Warna dan Font Dasar */
+        :root {
+            --primary-color: #007BFF; /* Biru cerah sebagai warna utama */
+            --secondary-color: #28a745; /* Hijau untuk tombol aksi sekunder */
+            --background-color: #121212; /* Latar belakang sangat gelap untuk kontras tinggi */
+            --card-color: #1E1E1E; /* Warna kartu yang sedikit lebih terang */
+            --text-color: #EAEAEA; /* Warna teks utama yang lembut */
+            --subtle-text-color: #A0A0A0; /* Warna teks sekunder */
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --border-color: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* === TEMA MODE TERANG === */
+        body.light-mode {
+            --background-color: #F4F7FC;
+            --card-color: #FFFFFF;
+            --text-color: #121212;
+            --subtle-text-color: #555;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --border-color: #e0e0e0;
+        }
+
+        /* Canvas untuk Animasi Latar Belakang */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* PENTING: agar berada di belakang konten lain */
+        }
+
+
+        /* Kontainer Utama */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 40px;
+            position: relative; /* Diperlukan agar konten tetap di atas canvas */
+            z-index: 1;
+        }
+
+        /* Header & Navigasi */
+        header {
+            background-color: rgba(30, 30, 30, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px var(--shadow-color);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s ease;
+        }
+        body.light-mode header {
+             background-color: rgba(255, 255, 255, 0.85);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .nav-items {
+            display: flex;
+            align-items: center;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+        }
+
+        nav ul li {
+            margin-left: 30px;
+        }
+
+        nav ul li a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        nav ul li a:hover {
+            color: var(--primary-color);
+        }
+        
+        /* === Tombol Toggle Mode Terang/Gelap === */
+        .theme-switcher {
+            display: flex;
+            align-items: center;
+            margin-left: 30px;
+        }
+        .theme-switcher input {
+            display: none;
+        }
+        .theme-switcher .slider {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background-color: #333;
+            border-radius: 26px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        body.light-mode .theme-switcher .slider {
+            background-color: #ccc;
+        }
+        .theme-switcher .slider::before {
+            content: '🌙';
+            font-size: 14px;
+            position: absolute;
+            left: 5px;
+            top: 4px;
+            transition: transform 0.3s ease;
+        }
+        .theme-switcher input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+        .theme-switcher input:checked + .slider::before {
+            content: '☀️';
+            transform: translateX(24px);
+        }
+
+
+        /* Hero Section (Bagian Utama) */
+        #hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 80vh;
+            padding: 40px 0;
+        }
+
+        .hero-content h1 {
+            font-size: 2.5rem; /* Ukuran disesuaikan */
+            margin-bottom: 1rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            color: var(--subtle-text-color);
+            max-width: 650px;
+            margin: 0 auto 2.5rem auto;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+            margin: 5px;
+        }
+        
+        .btn.btn-secondary {
+             background-color: var(--secondary-color);
+             box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* EFEK ANIMASI SAAT DITEKAN */
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.btn-primary:hover{
+            background-color: #0056b3;
+        }
+        .btn.btn-secondary:hover{
+            background-color: #1e7e34;
+        }
+        
+        /* Pengaturan Umum untuk Section */
+        section {
+            padding: 80px 0;
+            position: relative; /* Menjaga konten di atas background */
+            z-index: 1;
+            transition: background-color 0.3s ease;
+        }
+
+        h2.section-title {
+            text-align: center;
+            font-size: 2.8rem;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        h2.section-title::after {
+            content: '';
+            width: 100px;
+            height: 4px;
+            background: var(--primary-color);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: -15px;
+            border-radius: 2px;
+        }
+        
+        /* Bagian Layanan */
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        .service-card {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .service-card h3 {
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+        }
+        .service-card h4 {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+        .service-card p {
+            color: var(--subtle-text-color);
+            margin-bottom: 15px;
+        }
+        .service-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+         .service-card ul li {
+            color: var(--subtle-text-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .service-card ul li::before {
+            content: '✅';
+            margin-right: 10px;
+            color: var(--secondary-color);
+            line-height: 1.7;
+        }
+        .service-card .price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-top: 20px;
+            background-color: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        body.light-mode .service-card .price {
+            background-color: rgba(0,0,0,0.05);
+        }
+        .service-card .buttons-wrapper {
+            margin-top: auto;
+        }
+
+        /* Daftar Layanan Tugas Spesifik */
+        .service-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--subtle-text-color);
+        }
+        .service-list-item:last-child {
+            border-bottom: none;
+        }
+        .btn-order-small {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn-order-small:hover {
+            background-color: #218838;
+        }
+        /* EFEK ANIMASI SAAT DITEKAN (TOMBOL KECIL) */
+        .btn-order-small:active {
+            transform: scale(0.95);
+        }
+
+        /* Bagian Proyek */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .project-card {
+            background-color: var(--card-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .project-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .project-content {
+            padding: 25px;
+        }
+
+        .project-content h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .project-content p {
+            color: var(--subtle-text-color);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Bagian Kontak */
+        #contact .container { text-align: center; }
+        #contact p {
+            margin-bottom: 25px;
+            color: var(--subtle-text-color);
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--card-color);
+            text-align: center;
+            padding: 25px 0;
+            margin-top: 60px;
+            font-size: 0.9rem;
+            color: var(--subtle-text-color);
+            border-top: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        .social-links a {
+            color: var(--text-color);
+            margin: 0 10px;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .social-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        /* Responsif untuk Mobile */
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            nav { flex-direction: column; }
+            nav .logo { margin-bottom: 15px; }
+            .nav-items { flex-direction: column; gap: 15px; }
+            nav ul { padding: 0; }
+            nav ul li { margin: 0 10px; }
+            .theme-switcher { margin-left: 0; }
+            .hero-content h1 { font-size: 2.2rem; }
+            h2.section-title { font-size: 2.2rem; }
+            .services-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas untuk animasi akan diletakkan di sini -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ================== HEADER DAN NAVIGASI ================== -->
+    <header>
+        <nav class="container">
+            <a href="#" class="logo">Joki'an</a>
+            <div class="nav-items">
+                <ul>
+                    <li><a href="#about">Tentang Kami</a></li>
+                    <li><a href="#services">Layanan</a></li>
+                    <li><a href="#contact">Kontak</a></li>
+                </ul>
+                <div class="theme-switcher">
+                    <input type="checkbox" id="theme-toggle">
+                    <label for="theme-toggle" class="slider"></label>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ================== BAGIAN HERO (PERKENALAN UTAMA) ================== -->
+        <section id="hero">
+            <div class="hero-content">
+                <h1>STOP PUSING! Waktunya TUGAS & CODING BERES TOTAL!</h1>
+                <p>Lagi dikejar deadline tugas kuliah/sekolah? Atau punya ide website keren tapi gak bisa ngoding? Kami adalah solusi #1 Anda untuk hasil kerja yang Cepat, Rapi, dan Profesional!</p>
+                <a href="#services" class="btn">Lihat Layanan Kami</a>
+            </div>
+        </section>
+
+        <!-- ================== BAGIAN TENTANG KAMI ================== -->
+        <section id="about" style="background-color: var(--card-color);">
+            <div class="container">
+                <h2 class="section-title">Tentang Kami</h2>
+                <p style="text-align: center; max-width: 800px; margin: 0 auto; color: var(--subtle-text-color);">
+                    Joki'an lahir dari keinginan untuk membantu pelajar, mahasiswa, dan siapa saja yang menghadapi tantangan dalam tugas akademik dan proyek coding. Kami adalah tim profesional yang berdedikasi untuk memberikan hasil kerja berkualitas tinggi, tepat waktu, dan dengan harga terjangkau. Kepercayaan dan kerahasiaan klien adalah prioritas utama kami.
+                </p>
+            </div>
+        </section>
+
+        <!-- ================== BAGIAN LAYANAN KAMI ================== -->
+        <section id="services">
+            <div class="container">
+                <h2 class="section-title">Layanan Profesional Kami</h2>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div>
+                            <h3>JOKI TUGAS AKADEMIK</h3>
+                            <p>Ubah tugas membosankan jadi nilai memuaskan dengan hasil yang rapi dan profesional.</p>
+                            
+                            <h4>📝 Tersedia Pelayanan Pengerjaan</h4>
+                            <div class="service-list">
+                                <div class="service-list-item"><span>Pembuatan PPT</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20order%20jasa%20pembuatan%20PPT." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Pembuatan Makalah</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20order%20jasa%20pembuatan%20makalah." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Pembuatan Artikel</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20order%20jasa%20pembuatan%20artikel." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Pembuatan Resume/Rangkuman</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20order%20jasa%20pembuatan%20resume." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Pengerjaan Tugas Essai</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20order%20pengerjaan%20tugas%20essai." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Pembuatan Chapter</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20order%20jasa%20pembuatan%20chapter." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Revisi Artikel/Makalah</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20butuh%20jasa%20revisi%20artikel/makalah." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Tugas Perhitungan</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20butuh%20bantuan%20tugas%20perhitungan." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Review Jurnal</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20order%20jasa%20review%20jurnal." target="_blank" class="btn-order-small">Order</a></div>
+                                <div class="service-list-item"><span>Tugas Jurnal</span><a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20butuh%20bantuan%20untuk%20tugas%20jurnal." target="_blank" class="btn-order-small">Order</a></div>
+                            </div>
+                            
+                            <h4>⭐ Keunggulan Kami</h4>
+                            <ul>
+                                <li>Pengerjaan Cepat (Ada Opsi Ekspres)</li>
+                                <li>Revisi Minor Gratis</li>
+                                <li>Kerahasiaan Data Dijamin 100%</li>
+                                <li>Rapi dan Anti-Plagiat</li>
+                            </ul>
+                        </div>
+                        <div class="buttons-wrapper">
+                            <div class="price">HARGA MULAI DARI HANYA Rp 20.000!</div>
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div>
+                            <h3>JASA CODING WEBSITE</h3>
+                            <p>Wujudkan ide Anda menjadi Source Code website fungsional untuk berbagai keperluan.</p>
+                            <h4>⭐ Keunggulan Kami</h4>
+                            <ul>
+                                <li>Desain Responsif (Mobile Friendly)</li>
+                                <li>Kode Bersih dan Mudah Dikembangkan</li>
+                                <li>Harga Transparan dan Terjangkau</li>
+                                <li>Fokus pada Kualitas Coding</li>
+                            </ul>
+                        </div>
+                         <div class="buttons-wrapper">
+                            <div class="price">HARGA MENYESUAIKAN KERUMITAN</div>
+                            <a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20tertarik%20dengan%20jasa%20coding%20website." class="btn btn-primary" target="_blank">Order Jasa Coding</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ================== BAGIAN KONTAK ================== -->
+        <section id="contact" style="background-color: var(--card-color);">
+            <div class="container">
+                <h2 class="section-title">Hubungi Kami Sekarang!</h2>
+                <p>Jangan tunda lagi! Bebaskan waktu Anda untuk hal yang lebih penting.<br>Tanya-tanya & Konsultasi GRATIS!</p>
+                <a href="https://wa.me/6287856540643?text=Halo%20Joki'an,%20saya%20mau%20bertanya%20tentang%20layanan%20Anda." class="btn">WA: 087856540643</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================== FOOTER ================== -->
+    <footer>
+        <p>&copy; 2025 - Joki'an.</p>
+        <div class="social-links">
+            <p>Hubungi kami melalui: 
+            <a href="https://wa.me/6287856540643?text=Halo%20Joki'an!" target="_blank">WhatsApp</a> | 
+            <a href="[Link Instagram Anda]" target="_blank">Instagram</a> | 
+            <a href="[Link Facebook Anda]" target="_blank">Facebook</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- SKRIP UNTUK ANIMASI LATAR BELAKANG -->
+    <script>
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        function setCanvasSize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        setCanvasSize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+                this.x += this.speedX;
+                this.y += this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = document.body.classList.contains('light-mode') ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 123, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        const strokeStyleColor = document.body.classList.contains('light-mode') ? `rgba(0, 0, 0, ${opacityValue})` : `rgba(0, 123, 255, ${opacityValue})`;
+                        ctx.strokeStyle = strokeStyleColor;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            connect();
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            setCanvasSize();
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+    
+    <!-- SKRIP UNTUK LOGIKA TOGGLE MODE TERANG/GELAP -->
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                body.classList.add('light-mode');
+                themeToggle.checked = true;
+            } else {
+                body.classList.remove('light-mode');
+                themeToggle.checked = false;
+            }
+        }
+
+        themeToggle.addEventListener('change', () => {
+            const theme = themeToggle.checked ? 'light' : 'dark';
+            localStorage.setItem('theme', theme);
+            applyTheme(theme);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            applyTheme(savedTheme);
+        });
+    </script>
+</body>
+</html>
+
